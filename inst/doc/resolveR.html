@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Imputing plot attributes from species lists</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Imputing plot attributes from species
+lists</h1>
+
+
+
+<!-- Python blocks run by tools/python_twins.py (md5 be737b29addfdf0e7c190110ae4a67fe). -->
+<p>A vegetation plot’s species list says a lot about the place it was
+recorded: alpine species grow high up, wetland species where the ground
+stays wet. RESOLVE learns this from data. It encodes the species
+observed in each sample into one latent representation and reads several
+attributes off it, here the elevation and the habitat of a plot.</p>
+<p>This article runs the whole path on a small survey that ships with
+the R package: loading two tables, training a model, reading how well it
+imputes plots it did not train on, and imputing new plots.</p>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<div class="lang-pair">
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;gcol33/resolve/r&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># The RESOLVE engine library, downloaded once</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(resolveR)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">resolve.install_backend</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">pip</span> install resolve-core</span></code></pre></div>
+</div>
+<p><a href="https://gillescolling.com/resolve/articles/installation.html">Installing
+the RESOLVE engine</a> covers the GPU build, building from source and
+the command line.</p>
+</div>
+<div id="two-tables" class="section level2">
+<h2>Two tables</h2>
+<p>The survey has 150 plots in the Alps. <code>plots</code> holds one
+row per plot: its identifier, coordinates, elevation in metres and
+habitat. <code>species</code> holds one row per species recorded on a
+plot, with the species’ genus and family and its cover in percent. The
+plot identifier links the two tables.</p>
+<div class="lang-pair">
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">library</span>(resolveR)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>plots <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;plots.csv&quot;</span>, <span class="at">package =</span> <span class="st">&quot;resolveR&quot;</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>species <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;species.csv&quot;</span>, <span class="at">package =</span> <span class="st">&quot;resolveR&quot;</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">head</span>(plots, <span class="dv">3</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">head</span>(species, <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="im">import</span> resolve_core <span class="im">as</span> rc</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>data <span class="op">=</span> <span class="st">&quot;https://raw.githubusercontent.com/gcol33/resolve/master/r/inst/extdata/&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>plots <span class="op">=</span> pd.read_csv(data <span class="op">+</span> <span class="st">&quot;plots.csv&quot;</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>species <span class="op">=</span> pd.read_csv(data <span class="op">+</span> <span class="st">&quot;species.csv&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="bu">print</span>(plots.head(<span class="dv">3</span>))</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   plot_id      lat      lon  elevation    habitat</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 0    A001  46.6042  11.4453       2188     alpine</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1    A002  47.0674  10.5684        568  grassland</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 2    A003  46.6674  11.3040       2129    wetland</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="bu">print</span>(species.head(<span class="dv">3</span>))</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;   plot_id                   species         genus      family  cover</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 0    A001  Rhododendron ferrugineum  Rhododendron   Ericaceae     54</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 1    A001             Carex curvula         Carex  Cyperaceae     51</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; 2    A002           Quercus petraea       Quercus    Fagaceae     16</span></span></code></pre></div>
+</div>
+</div>
+<div id="loading-a-dataset" class="section level2">
+<h2>Loading a dataset</h2>
+<p>The <em>roles</em> name the columns: which one identifies the plot,
+which one the species, and which optional columns hold the abundance,
+the taxonomy and the coordinates. Each <em>target</em> is a column to
+impute, with its task. Elevation is a regression target and habitat a
+classification target.</p>
+<div class="lang-pair">
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>dataset <span class="ot">&lt;-</span> <span class="fu">resolve.dataset.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">header =</span> plots,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">species =</span> species,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">roles =</span> <span class="fu">list</span>(<span class="at">plot_id =</span> <span class="st">&quot;plot_id&quot;</span>, <span class="at">species_id =</span> <span class="st">&quot;species&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>               <span class="at">abundance =</span> <span class="st">&quot;cover&quot;</span>, <span class="at">genus =</span> <span class="st">&quot;genus&quot;</span>, <span class="at">family =</span> <span class="st">&quot;family&quot;</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">targets =</span> <span class="fu">list</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="at">elevation =</span> <span class="fu">list</span>(<span class="at">column =</span> <span class="st">&quot;elevation&quot;</span>, <span class="at">task =</span> <span class="st">&quot;regression&quot;</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>    <span class="at">habitat =</span> <span class="fu">list</span>(<span class="at">column =</span> <span class="st">&quot;habitat&quot;</span>, <span class="at">task =</span> <span class="st">&quot;classification&quot;</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  )</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>roles <span class="op">=</span> rc.RoleMapping()</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>roles.plot_id <span class="op">=</span> <span class="st">&quot;plot_id&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>roles.species_id <span class="op">=</span> <span class="st">&quot;species&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>roles.abundance <span class="op">=</span> <span class="st">&quot;cover&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>roles.genus <span class="op">=</span> <span class="st">&quot;genus&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>roles.family <span class="op">=</span> <span class="st">&quot;family&quot;</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>targets <span class="op">=</span> [rc.TargetSpec.regression(<span class="st">&quot;elevation&quot;</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>           rc.TargetSpec.classification(<span class="st">&quot;habitat&quot;</span>, <span class="dv">4</span>)]</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>dataset <span class="op">=</span> rc.ResolveDataset.from_pandas(plots, species, roles, targets)</span></code></pre></div>
+</div>
+<p>The coordinates stay out of the roles here, so the imputed values
+come from the species alone.</p>
+</div>
+<div id="training" class="section level2">
+<h2>Training</h2>
+<p>Training holds out 20 % of the plots, drawn at random with a fixed
+seed, and stops when the loss on them no longer improves. The metrics
+are computed on these held-out plots.</p>
+<div class="lang-pair">
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">resolve.manual_seed</span>(<span class="dv">42</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">resolve.train.dataset</span>(dataset, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>metrics <span class="ot">&lt;-</span> fit<span class="sc">$</span>result<span class="sc">$</span>final_metrics</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unlist</span>(metrics<span class="sc">$</span>elevation[<span class="fu">c</span>(<span class="st">&quot;mae&quot;</span>, <span class="st">&quot;rmse&quot;</span>, <span class="st">&quot;r2&quot;</span>, <span class="st">&quot;band_25&quot;</span>)]), <span class="dv">3</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">round</span>(metrics<span class="sc">$</span>habitat<span class="sc">$</span>accuracy, <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>rc.manual_seed(<span class="dv">42</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>model <span class="op">=</span> rc.ResolveModel(dataset.schema, rc.model_config_for_dataset(dataset))</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>trainer <span class="op">=</span> rc.Trainer(model, rc.TrainConfig())</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>trainer.prepare_data(dataset)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>result <span class="op">=</span> trainer.fit()</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>metrics <span class="op">=</span> result.final_metrics</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>{name: <span class="bu">round</span>(metrics[<span class="st">&quot;elevation&quot;</span>][name], <span class="dv">3</span>) <span class="cf">for</span> name <span class="kw">in</span> [<span class="st">&quot;mae&quot;</span>, <span class="st">&quot;rmse&quot;</span>, <span class="st">&quot;r2&quot;</span>, <span class="st">&quot;band_25&quot;</span>]}</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; {&#39;mae&#39;: 177.853, &#39;rmse&#39;: 255.3, &#39;r2&#39;: 0.845, &#39;band_25&#39;: 0.833}</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="bu">round</span>(metrics[<span class="st">&quot;habitat&quot;</span>][<span class="st">&quot;accuracy&quot;</span>], <span class="dv">3</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 0.833</span></span></code></pre></div>
+</div>
+<p>For elevation, <code>mae</code> and <code>rmse</code> are in metres,
+<code>r2</code> is the share of the variance the imputed values explain,
+and <code>band_25</code> is the share of plots imputed within 25 % of
+their elevation; <code>band_10</code> and <code>band_50</code> give the
+same at 10 and 50 %. For habitat, <code>accuracy</code> is the share of
+plots assigned their recorded habitat, and the per-class precision,
+recall and F1 scores sit beside it in the same list. Training’s own seed
+fixes the held-out plots and the order the training plots are drawn in,
+and <code>resolve.manual_seed()</code> (<code>rc.manual_seed()</code> in
+Python) fixes the starting weights, so the same run on the same machine
+ends at the same numbers. The R and the Python run here still end at
+slightly different numbers, since each reaches the RESOLVE engine
+through its own torch build.</p>
+</div>
+<div id="imputing-new-plots" class="section level2">
+<h2>Imputing new plots</h2>
+<p>A saved model carries the species vocabulary it was trained with, so
+a new table is encoded against the same species. Here the model imputes
+the survey’s own plots again.</p>
+<div class="lang-pair">
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;model.pt&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">resolve.save</span>(fit<span class="sc">$</span>trainer, path)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>predictor <span class="ot">&lt;-</span> <span class="fu">resolve.load</span>(path)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>preds <span class="ot">&lt;-</span> <span class="fu">resolve.predict.dataset</span>(predictor, dataset)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(<span class="at">plot =</span> preds<span class="sc">$</span>plot_ids,</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>                <span class="at">elevation =</span> <span class="fu">round</span>(preds<span class="sc">$</span>predictions<span class="sc">$</span>elevation),</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>                <span class="at">observed =</span> plots<span class="sc">$</span>elevation[<span class="fu">match</span>(preds<span class="sc">$</span>plot_ids, plots<span class="sc">$</span>plot_id)]))</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="im">import</span> os, tempfile</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>path <span class="op">=</span> os.path.join(tempfile.gettempdir(), <span class="st">&quot;model.pt&quot;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>trainer.save(path)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>predictor <span class="op">=</span> rc.Predictor.load(path)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>preds <span class="op">=</span> predictor.predict_dataset(dataset)</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>out <span class="op">=</span> pd.DataFrame({<span class="st">&quot;plot&quot;</span>: preds.plot_ids,</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>                    <span class="st">&quot;elevation&quot;</span>: preds.predictions[<span class="st">&quot;elevation&quot;</span>].numpy().<span class="bu">round</span>().astype(<span class="bu">int</span>)})</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>out.merge(plots[[<span class="st">&quot;plot_id&quot;</span>, <span class="st">&quot;elevation&quot;</span>]], left_on<span class="op">=</span><span class="st">&quot;plot&quot;</span>, right_on<span class="op">=</span><span class="st">&quot;plot_id&quot;</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>          suffixes<span class="op">=</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;_observed&quot;</span>)).drop(columns<span class="op">=</span><span class="st">&quot;plot_id&quot;</span>).head(<span class="dv">6</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;    plot  elevation  elevation_observed</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 0  A001       2332                2188</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; 1  A002        450                 568</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#&gt; 2  A003       1983                2129</span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt; 3  A004       2333                2267</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt; 4  A005       2110                2145</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt; 5  A006       1738                1799</span></span></code></pre></div>
+</div>
+<p>A plot with a species the model never saw still gets an imputed
+value: the unknown species is encoded through its genus and family where
+those are known.</p>
+</div>
+<div id="next-steps" class="section level2">
+<h2>Next steps</h2>
+<ul>
+<li><p><a href="https://gillescolling.com/resolve/articles/data-preparation.html">Preparing
+the two tables</a>: every role, missing values, targets labelled on some
+plots and reusing a training vocabulary.</p></li>
+<li><p><a href="https://gillescolling.com/resolve/articles/encoding.html">Encoding
+the species set</a>: the five encodings and when each fits.</p></li>
+<li><p><a href="https://gillescolling.com/resolve/articles/training.html">Training
+and reading the fit</a>: the training settings, the held-out fold,
+cross-validation and checkpoints.</p></li>
+<li><p><a href="https://gillescolling.com/resolve/articles/prediction.html">Imputing
+new plots</a>: output formats, class probabilities, new species and
+model suites.</p></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+Package: resolveR
+Title: Predicting Sample Outcomes from Compositional Data
+Version: 1.4.1
+Authors@R: 
+    person("Gilles", "Colling", email = "gilles.colling051@gmail.com",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0003-3070-6066"))
+Description: Predict sample-level outcomes from compositional data (species
+    lists, item sets, or any variable-length categorical input) with a neural
+    network trained on a learned representation of each sample's composition.
+    The composition can be encoded by feature hashing following Weinberger et
+    al. (2009) <doi:10.1145/1553374.1553516>, by learned embeddings pooled
+    over the sample, or by a transformer encoder following Vaswani et al.
+    (2017) <doi:10.48550/arXiv.1706.03762>, and regression and classification targets are
+    fitted jointly with held-out evaluation, cross-validation and calibration
+    diagnostics. The model runs in the RESOLVE engine, written in C++ on 'libtorch'. It is not
+    compiled into this package: resolve.install_backend() fetches a prebuilt
+    build into the user data directory on request, with optional graphics
+    processing unit (GPU) acceleration through 'CUDA'.
+License: MIT + file LICENSE
+URL: https://gillescolling.com/resolve/,
+        https://github.com/gcol33/resolve
+BugReports: https://github.com/gcol33/resolve/issues
+Encoding: UTF-8
+LinkingTo: Rcpp
+Imports: Rcpp (>= 1.0.0), jsonlite, methods
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+SystemRequirements: The resolve_c shared library (a C ABI over the
+        RESOLVE engine, bundling libtorch >= 2.0), loaded at run time.
+        It is NOT needed to install or check this package. Install it
+        afterwards with resolve.install_backend(), which downloads a
+        prebuilt build into the user data directory, or point the
+        RESOLVE_C_HOME environment variable at a directory that
+        contains it. GPU builds (variant 'cu128' / 'cu130' / 'cuda')
+        additionally fetch a matching libtorch from PyTorch's download
+        server and require an NVIDIA driver supporting CUDA 12.8 or
+        newer. The dataset, training and prediction verbs require the
+        backend; resolve.available() reports whether it is loaded.
+Config/roxygen2/version: 8.1.0
+NeedsCompilation: yes
+Packaged: 2026-11-25 09:11:43 UTC; Gilles Colling
+Author: Gilles Colling [aut, cre, cph] (ORCID:
+    <https://orcid.org/0000-0003-3070-6066>)
+Maintainer: Gilles Colling <gilles.colling051@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-20 11:40:02 UTC
